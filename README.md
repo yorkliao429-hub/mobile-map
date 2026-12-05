@@ -34,6 +34,10 @@
 - https://capacitorjs.com/docs/v8/android
 - https://capacitorjs.com/docs/v8/getting-started/environment-setup
 
+## Capacitor 配置
+
+项目使用 `capacitor.config.json`（纯 JSON），不需要额外安装 TypeScript。界面不再绘制模拟状态栏或模拟底部手势条，直接使用 Android 原生状态栏和系统导航栏；主界面铺满 WebView 可用高度，路线面板按内容自适应，避免底部空白。`npm run android:prepare` 会在调用 Capacitor CLI 前自动删除仓库中残留的旧 `capacitor.config.ts`，并验证 JSON 配置。
+
 ## 本地构建 Debug APK
 
 ```bash
@@ -70,8 +74,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 1. 将本项目根目录内的所有文件上传到 GitHub 仓库根目录。
 2. 确保仓库默认分支为 `main` 或 `master`，并在仓库设置中启用 Actions。
-3. 推送到 `main` / `master`、提交 Pull Request，或在 Actions 页面手动运行 `Android Debug APK`。
-4. 构建成功后，在 Workflow Run 的 Artifacts 下载 `rongping-map-debug-apk`，其中包含 `app-debug.apk`。
+3. 工作流使用 `android-actions/setup-android@v4`，并显式设置 `packages: platform-tools`，避免请求已被 Google 移除的旧 `tools` SDK 包。
+4. 推送到 `main` / `master`、提交 Pull Request，或在 Actions 页面手动运行 `Android Debug APK`。
+5. 构建成功后，在 Workflow Run 的 Artifacts 下载 `rongping-map-debug-apk`，其中包含 `app-debug.apk`。
 
 每次更新代码后：
 

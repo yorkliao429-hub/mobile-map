@@ -1,9 +1,11 @@
-import { copyFile, mkdir, readFile, writeFile, access } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile, access, rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const configPath = path.join(root, 'capacitor.config.json');
+const legacyTsConfig = path.join(root, 'capacitor.config.ts');
 
 function run(command, args) {
   const executable = process.platform === 'win32' && command === 'npx' ? 'npx.cmd' : command;
@@ -18,6 +20,31 @@ function run(command, args) {
 await access(path.join(root, 'www', 'index.html')).catch(() => {
   throw new Error('www/index.html not found. Run npm run build first.');
 });
+
+// Keep Android builds independent from TypeScript: remove a stale legacy config
+// that may remain in GitHub after an earlier manual upload.
+await rm(legacyTsConfig, { force: true });
+
+let config;
+try {
+  config = JSON.parse(await readFile(configPath, 'utf8'));
+} catch (error) {
+  if (error?.code !== 'ENOENT') {
+    throw new Error(`capacitor.config.json is invalid JSON: ${error.message}`);
+  }
+  config = {
+    appId: 'com.story.rongpingmap',
+    appName: '榕平地图',
+    webDir: 'www',
+    android: { allowMixedContent: false }
+  };
+  await writeFile(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
+  console.log('capacitor.config.json was missing; generated the Android JSON config automatically.');
+}
+if (config.appId !== 'com.story.rongpingmap' || config.appName !== '榕平地图' || config.webDir !== 'www') {
+  throw new Error('capacitor.config.json does not contain the expected 榕平地图 Android settings.');
+}
+console.log('Using capacitor.config.json; stale capacitor.config.ts removed if present.');
 
 try {
   await access(path.join(root, 'android'));
@@ -64,4 +91,4 @@ await copyFile(path.join(adaptiveSource, 'ic_launcher_round.xml'), path.join(ada
 const valuesTarget = path.join(root, 'android', 'app', 'src', 'main', 'res', 'values');
 await mkdir(valuesTarget, { recursive: true });
 await copyFile(path.join(root, 'resources', 'icons', 'android', 'values', 'ic_launcher_background.xml'), path.join(valuesTarget, 'rongping_icon_background.xml'));
-console.log('Android prepared: local launcher icons copied; internet permissions removed.');
+console.log('Android prepared: JSON config loaded, stale TypeScript config removed, offline permissions removed, local launcher icons copied.');

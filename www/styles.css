@@ -415,3 +415,25 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(47,130,238,.
   stroke-opacity: 1;
   filter: drop-shadow(0 1px 1.5px rgba(30,48,58,.18));
 }
+
+
+/* Android native viewport fix:
+   Keep the real Android status/navigation bars; never draw fake copies in HTML.
+   Let the route sheet size to its content so the map and UI fill the available WebView height. */
+.app-shell {
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+  padding-top: 0 !important;
+}
+.statusbar,
+.system-gesture {
+  display: none !important;
+}
+.route-dock {
+  flex: 0 0 auto !important;
+  padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+}
+@media (max-height: 740px) {
+  .route-dock { flex-basis: auto !important; }
+}

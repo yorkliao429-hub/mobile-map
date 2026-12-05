@@ -3,6 +3,16 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const configJson = JSON.parse(await readFile(path.join(root, 'capacitor.config.json'), 'utf8'));
+if (configJson.appId !== 'com.story.rongpingmap' || configJson.webDir !== 'www') {
+  throw new Error('capacitor.config.json is missing the expected Android appId/webDir.');
+}
+try {
+  await access(path.join(root, 'capacitor.config.ts'));
+  throw new Error('Legacy capacitor.config.ts remains; Android-only project must use JSON config.');
+} catch (error) {
+  if (error?.code !== 'ENOENT') throw error;
+}
 const web = path.join(root, 'www');
 const required = [
   'index.html', 'styles.css', 'app.js', 'route-data.js',
@@ -28,6 +38,9 @@ for (const file of requiredProjectAssets) {
 }
 
 const html = await readFile(path.join(web, 'index.html'), 'utf8');
+if (html.includes('class="statusbar"') || html.includes('class="system-gesture"')) {
+  throw new Error('Android UI must not draw fake status/navigation bars; use the native Android system bars only.');
+}
 const localRefs = [...html.matchAll(/(?:src|href)=["']\.\/([^"']+)["']/g)].map((match) => match[1]);
 for (const ref of localRefs) {
   await access(path.join(web, ref));
@@ -43,6 +56,9 @@ const routeSource = await readFile(path.join(web, 'route-data.js'), 'utf8');
 const mapBase = await readFile(path.join(web, 'assets/rongping-map-ai.png'));
 const mapMarkup = html;
 const css = await readFile(path.join(web, 'styles.css'), 'utf8');
+if (!/\.statusbar,\s*\.system-gesture/.test(css) || !css.includes('flex: 0 0 auto !important')) {
+  throw new Error('Android full-screen layout must hide simulated system bars and size the route dock to content.');
+}
 const { routes, routeGeometry, seaBridgeSegment } = await import(pathToFileURL(path.join(root, 'src/route-data.js')).href);
 const startPrefix = `M${routeGeometry.start.x} ${routeGeometry.start.y}`;
 const endSuffix = `${routeGeometry.destination.x} ${routeGeometry.destination.y}`;

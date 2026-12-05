@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, writeFile, access, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile, access, rm, readdir } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,106 @@ function run(command, args) {
     shell: process.platform === 'win32'
   });
   if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} failed`);
+}
+
+async function findMainActivity(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const found = await findMainActivity(full);
+      if (found) return found;
+    } else if (entry.name === 'MainActivity.java' || entry.name === 'MainActivity.kt') {
+      return full;
+    }
+  }
+  return null;
+}
+
+async function patchAndroidWindowInsets() {
+  const javaRoot = path.join(root, 'android', 'app', 'src', 'main');
+  const activityPath = await findMainActivity(javaRoot);
+  if (!activityPath) throw new Error('Could not locate Android MainActivity.java/.kt to apply system-bar insets.');
+  const existing = await readFile(activityPath, 'utf8');
+
+  if (activityPath.endsWith('.java')) {
+    const packageName = existing.match(/^package\s+([\w.]+)\s*;/m)?.[1];
+    if (!packageName) throw new Error('Could not read MainActivity Java package declaration.');
+    const java = `package ${packageName};
+
+import android.os.Bundle;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // Use Android's real status/navigation bars and keep WebView content
+        // inside the remaining safe area, including Android 15 edge-to-edge.
+        getWindow().setStatusBarColor(android.graphics.Color.WHITE);
+        getWindow().setNavigationBarColor(android.graphics.Color.WHITE);
+        WindowInsetsControllerCompat controller =
+            new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(true);
+        controller.setAppearanceLightNavigationBars(true);
+
+        View content = findViewById(android.R.id.content);
+        ViewCompat.setOnApplyWindowInsetsListener(content, (view, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(content);
+    }
+}
+`;
+    await writeFile(activityPath, java, 'utf8');
+  } else {
+    const packageName = existing.match(/^package\s+([\w.]+)/m)?.[1];
+    if (!packageName) throw new Error('Could not read MainActivity Kotlin package declaration.');
+    const kotlin = `package ${packageName}
+
+import android.os.Bundle
+import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.getcapacitor.BridgeActivity
+
+class MainActivity : BridgeActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        window.statusBarColor = android.graphics.Color.WHITE
+        window.navigationBarColor = android.graphics.Color.WHITE
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
+        val content: View = findViewById(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(content) { view, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(content)
+    }
+}
+`;
+    await writeFile(activityPath, kotlin, 'utf8');
+  }
+  console.log('Android native system-bar insets applied to MainActivity.');
 }
 
 await access(path.join(root, 'www', 'index.html')).catch(() => {
@@ -54,6 +154,7 @@ try {
   run('npx', ['cap', 'add', 'android']);
 }
 run('npx', ['cap', 'sync', 'android']);
+await patchAndroidWindowInsets();
 
 const manifestPath = path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 let xml = await readFile(manifestPath, 'utf8');

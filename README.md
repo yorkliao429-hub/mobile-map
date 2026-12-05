@@ -36,7 +36,7 @@
 
 ## Capacitor 配置
 
-项目使用 `capacitor.config.json`（纯 JSON），不需要额外安装 TypeScript。界面不再绘制模拟状态栏或模拟底部手势条，直接使用 Android 原生状态栏和系统导航栏；主界面铺满 WebView 可用高度，路线面板按内容自适应，避免底部空白。`npm run android:prepare` 会在调用 Capacitor CLI 前自动删除仓库中残留的旧 `capacitor.config.ts`，并验证 JSON 配置。
+项目使用 `capacitor.config.json`（纯 JSON），不需要额外安装 TypeScript。界面不再绘制模拟状态栏或模拟底部手势条。Android 准备脚本会修改 MainActivity，通过 WindowInsetsCompat 将真实状态栏、系统导航栏和屏幕缺口 Insets 应用到 WebView 容器，防止顶部路线输入栏侵入状态栏；底部系统手势条由 Android 原生显示，路线面板按内容自适应，地图占满剩余 WebView 高度。`npm run android:prepare` 会在调用 Capacitor CLI 前自动删除仓库中残留的旧 `capacitor.config.ts`，并验证 JSON 配置。
 
 ## 本地构建 Debug APK
 

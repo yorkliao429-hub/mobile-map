@@ -4,6 +4,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const configJson = JSON.parse(await readFile(path.join(root, 'capacitor.config.json'), 'utf8'));
+const platformPrep = await readFile(path.join(root, 'scripts/prepare-platform.mjs'), 'utf8');
+if (!platformPrep.includes('patchAndroidWindowInsets') ||
+    !platformPrep.includes('ViewCompat.setOnApplyWindowInsetsListener') ||
+    !platformPrep.includes('WindowInsetsCompat.Type.systemBars()')) {
+  throw new Error('Android preparation must apply native status/navigation bar insets to the WebView content.');
+}
 if (configJson.appId !== 'com.story.rongpingmap' || configJson.webDir !== 'www') {
   throw new Error('capacitor.config.json is missing the expected Android appId/webDir.');
 }

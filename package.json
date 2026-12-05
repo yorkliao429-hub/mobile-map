@@ -1,0 +1,25 @@
+{
+  "name": "rongping-offline-map",
+  "version": "3.3.2",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.2",
+  "description": "榕平县离线影视地图 V8.2 Android 专用版",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "verify": "npm run build && npm test && node scripts/verify.mjs",
+    "android:prepare": "npm run build && node scripts/prepare-platform.mjs android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

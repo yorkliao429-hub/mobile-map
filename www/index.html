@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="榕平县离线影视路线规划界面，房车营地至榕平县约286公里。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <title>榕平地图 V8.1 · 地名避让版</title>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="statusbar" aria-label="手机状态栏">
+        <strong>15:48</strong>
+        <div class="status-icons">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15.5 17 2 12.5 18 9 11Z" fill="currentColor"/></svg>
+          <span class="signal-mark">▮▮▮</span><b>5G</b>
+          <span class="signal-mark second">▮▮▮</span><b>5G</b>
+          <span class="battery"><i></i><em>78</em></span><span class="battery-dot"></span>
+        </div>
+      </div>
+
+      <div class="route-entry">
+        <button class="back-button" id="backToMap" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
+        <div class="route-fields">
+          <button class="route-field" id="editOrigin" type="button">
+            <i class="endpoint-dot origin-dot"></i><span id="originText">房车营地</span>
+          </button>
+          <div class="field-divider"></div>
+          <button class="route-field" id="editDestination" type="button">
+            <i class="endpoint-dot destination-dot"></i><span id="destinationText">榕平县</span>
+          </button>
+          <button class="swap-route" id="swapRoute" type="button" aria-label="交换起终点"><svg viewBox="0 0 24 24"><path d="M7 4v16m0-16-4 4m4-4 4 4M17 20V4m0 16-4-4m4 4 4-4"/></svg></button>
+          <button class="voice-button" id="voiceSearch" type="button" aria-label="语音搜索"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button>
+        </div>
+        <button class="waypoint-button" id="openSearch" type="button" aria-label="添加途经点">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span>途经点</span>
+        </button>
+      </div>
+
+      <nav class="travel-modes" aria-label="出行方式">
+        <button class="mode-tab active" type="button" data-mode="drive"><svg viewBox="0 0 24 24"><path d="m5 11 1.7-4.2A2 2 0 0 1 8.6 5.5h6.8a2 2 0 0 1 1.9 1.3L19 11M3.5 11h17v7h-17zM6.5 18v1.5m11-1.5v1.5M6 14h2m8 0h2"/><circle cx="7" cy="16" r="1"/><circle cx="17" cy="16" r="1"/></svg>驾车<span class="tab-chevron">⌄</span></button>
+        <button class="mode-tab" type="button" data-mode="taxi">打车</button>
+        <button class="mode-tab" type="button" data-mode="carpool">顺风车</button>
+        <button class="mode-tab" type="button" data-mode="transit">公共交通</button>
+      </nav>
+    </header>
+
+    <main class="map-stage" id="mapStage" aria-label="榕平县周边离线地图">
+      <div class="map-viewport" id="mapViewport">
+        <div class="map-canvas" id="mapCanvas">
+          <img class="map-art" src="./assets/rongping-map-ai.png" alt="榕平县周边 AI 生成的离线地图底图">
+          <svg class="route-overlay" id="routeOverlay" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
+            <defs><filter id="routePinShadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#243b4c" flood-opacity=".22"/></filter><path id="routeNamePath" d="M420 1270 C442 1242 456 1210 458 1177 C460 1145 450 1115 455 1082 C460 1049 480 1018 480 984 C480 950 462 918 465 885 C468 852 490 822 505 790 C520 758 535 728 560 700 C590 680 635 678 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160"/></defs>
+            
+            <path class="alternate-route-halo" id="alternateRouteBlueHalo" d="M420 1270 C442 1242 456 1210 458 1177 C490 1160 525 1140 555 1110 C585 1080 605 1045 610 1008 C615 971 602 936 592 902 C582 868 585 835 602 804 C619 773 645 748 660 720 C675 700 680 688 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160"/><path class="alternate-route route-alt-green-light" id="alternateRouteBlue" d="M420 1270 C442 1242 456 1210 458 1177 C490 1160 525 1140 555 1110 C585 1080 605 1045 610 1008 C615 971 602 936 592 902 C582 868 585 835 602 804 C619 773 645 748 660 720 C675 700 680 688 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160"/>
+            <path class="alternate-route-halo" id="alternateRouteOrangeHalo" d="M420 1270 C442 1242 456 1210 458 1177 C430 1150 405 1120 395 1085 C385 1050 392 1015 410 980 C428 945 450 912 455 878 C460 844 447 810 455 778 C463 746 485 720 510 700 C545 680 610 678 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160"/><path class="alternate-route route-alt-green-pale" id="alternateRouteOrange" d="M420 1270 C442 1242 456 1210 458 1177 C430 1150 405 1120 395 1085 C385 1050 392 1015 410 980 C428 945 450 912 455 878 C460 844 447 810 455 778 C463 746 485 720 510 700 C545 680 610 678 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160"/>
+            <path class="route-halo" id="routeHalo" d="M420 1270 C442 1242 456 1210 458 1177 C460 1145 450 1115 455 1082 C460 1049 480 1018 480 984 C480 950 462 918 465 885 C468 852 490 822 505 790 C520 758 535 728 560 700 C590 680 635 678 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160"/><path class="route-main" id="routeMain" d="M420 1270 C442 1242 456 1210 458 1177 C460 1145 450 1115 455 1082 C460 1049 480 1018 480 984 C480 950 462 918 465 885 C468 852 490 822 505 790 C520 758 535 728 560 700 C590 680 635 678 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160"/><path class="route-centerline" id="routeCenterline" d="M420 1270 C442 1242 456 1210 458 1177 C460 1145 450 1115 455 1082 C460 1049 480 1018 480 984 C480 950 462 918 465 885 C468 852 490 822 505 790 C520 758 535 728 560 700 C590 680 635 678 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160"/>
+            <g class="road-shields">
+              <g class="road-shield" transform="translate(160 230)"><rect width="62" height="34" rx="7"/><text x="31" y="24">G94</text></g>
+              <g class="road-shield" transform="translate(500 160)"><rect width="54" height="34" rx="7"/><text x="27" y="24">G4</text></g>
+              <g class="road-shield" transform="translate(990 330)"><rect width="62" height="34" rx="7"/><text x="31" y="24">S29</text></g>
+              <g class="road-shield" transform="translate(250 470)"><rect width="62" height="34" rx="7"/><text x="31" y="24">S47</text></g>
+              <g class="road-shield national" transform="translate(100 780)"><rect width="68" height="34" rx="7"/><text x="34" y="24">G321</text></g>
+              <g class="road-shield" transform="translate(320 850)"><rect width="62" height="34" rx="7"/><text x="31" y="24">S39</text></g>
+              <g class="road-shield" transform="translate(520 610)"><rect width="54" height="34" rx="7"/><text x="27" y="24">S3</text></g>
+              <g class="road-shield" transform="translate(950 730)"><rect width="54" height="34" rx="7"/><text x="27" y="24">S6</text></g>
+              <g class="road-shield" transform="translate(690 1030)"><rect width="76" height="34" rx="7"/><text x="38" y="24">G2518</text></g>
+              <g class="road-shield" transform="translate(460 540)"><rect width="62" height="34" rx="7"/><text x="31" y="24">S28</text></g>
+              <g class="road-shield national" transform="translate(260 1080)"><rect width="68" height="34" rx="7"/><text x="34" y="24">G318</text></g>
+              <g class="road-shield" transform="translate(480 1200)"><rect width="62" height="34" rx="7"/><text x="31" y="24">G94</text></g>
+              <g class="road-shield" transform="translate(80 1310)"><rect width="62" height="34" rx="7"/><text x="31" y="24">S79</text></g>
+            </g>
+            <g class="poi-labels">
+              <g class="poi-tag service-tag" transform="translate(285 825)"><rect width="218" height="58" rx="15"/><circle cx="30" cy="29" r="19"/><text x="30" y="37" class="poi-icon">P</text><text x="62" y="25" class="poi-copy">清源服务区</text><text x="62" y="45" class="poi-subcopy">加油 · 餐饮 · 卫生间</text></g>
+              <g class="poi-tag toll-tag" transform="translate(600 610)"><rect width="170" height="52" rx="14"/><circle cx="28" cy="26" r="18"/><text x="28" y="33" class="poi-icon">¥</text><text x="56" y="33" class="poi-copy">50元</text></g>
+              <g class="poi-tag service-tag" transform="translate(650 985)"><rect width="215" height="58" rx="15"/><circle cx="30" cy="29" r="19"/><text x="30" y="37" class="poi-icon">P</text><text x="62" y="25" class="poi-copy">南湾服务区</text><text x="62" y="45" class="poi-subcopy">加油 · 休息</text></g>
+            </g>
+            <g class="traffic-markers"><g transform="translate(385 710)"><circle r="20"/><path d="M-8 5 0-8 8 5Z"/><path d="M-5 9h10"/></g><g transform="translate(475 905)"><circle r="20"/><path d="M-8 5 0-8 8 5Z"/><path d="M-5 9h10"/></g><g transform="translate(610 1090)"><circle r="20"/><path d="M-8 5 0-8 8 5Z"/><path d="M-5 9h10"/></g></g>
+            <g class="route-notes"><text x="150" y="350">预计17:50到达</text><g transform="translate(205 620)"><rect width="166" height="56" rx="14"/><circle cx="27" cy="28" r="18"/><text x="27" y="35" class="alert-icon">堵</text><text x="55" y="24" class="alert-title">3.5公里</text><text x="55" y="43" class="alert-sub">12分钟缓行</text></g></g>
+            <g class="bridge-label" transform="translate(730 650) rotate(-3)"><rect x="-4" y="-22" width="178" height="30" rx="14"/><text x="85" y="-2">南湾跨海大桥</text></g>
+            <text id="routeNameText" class="route-name-label route-name-label-fixed" x="520" y="800" transform="rotate(-62 520 800)" text-anchor="middle">S28 榕临高速</text>
+            <g class="map-labels map-labels-priority">
+              <text x="112" y="300" class="city-label">临江市</text><text x="365" y="270" class="county-label">云岭县</text>
+              <text x="125" y="560" class="city-label">天河市</text><text x="355" y="590" class="county-label">清源县</text>
+              <text x="975" y="440" class="city-label">安和市</text><text x="920" y="770" class="county-label">中峰县</text>
+              <text x="110" y="870" class="county-label">石岭县</text><text x="245" y="960" class="county-label">新宁县</text>
+              <text x="910" y="1010" class="city-label">南川市</text><text x="650" y="1150" class="county-label">长乐县</text>
+              <text x="150" y="1080" class="city-label">江湾区</text><text x="950" y="860" class="suburb-label">东岸片区</text>
+              <text x="185" y="1320" class="suburb-label">西河新区</text><text x="800" y="805" class="river-label" transform="rotate(72 800 805)">榕江湾</text>
+            </g>
+            <g class="origin-marker" id="originMarker" transform="translate(420 1270)" filter="url(#routePinShadow)"><circle r="27" fill="#fff"/><circle r="22" fill="#0dbb82"/><text x="0" y="8" text-anchor="middle">起</text><circle cy="29" r="7" fill="#fff" stroke="#0dbb82" stroke-width="3"/></g>
+            <g class="destination-marker" id="destinationMarker" transform="translate(940 160)" filter="url(#routePinShadow)"><path d="M0 -37C-21 -37-35 -23-35 0c0 27 35 59 35 59S35 27 35 0C35-23 21-37 0-37Z" fill="#ed4b4b" stroke="#fff" stroke-width="5"/><text x="0" y="8" text-anchor="middle">终</text></g>
+            <g id="originEndpointLabel" class="endpoint-label origin-label" transform="translate(450 1215)"><rect width="184" height="52" rx="26"/><text id="originMapLabel" x="92" y="33">房车营地</text></g>
+            <g id="destinationEndpointLabel" class="endpoint-label destination-label" transform="translate(750 112)"><rect width="145" height="50" rx="25"/><text id="destinationMapLabel" x="72.5" y="32">榕平县</text></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="map-tools" aria-label="地图工具">
+        <button class="map-tool" type="button" data-tool="收费站"><svg viewBox="0 0 24 24"><path d="M4 20V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v15M8 7h8M8 11h8M8 15h5"/><circle cx="17" cy="16" r="2"/></svg><span>收费站</span></button>
+        <button class="map-tool" type="button" data-tool="服务区"><svg viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 8h3l2 3v10M8 8h4M8 12h4M8 16h4"/><path d="M3 21h18"/></svg><span>服务区</span></button>
+        <button class="map-tool" type="button" data-tool="路况"><svg viewBox="0 0 24 24"><path d="M4 20 9 4h6l5 16M7 15h10M9 9h6"/><path d="M12 5v3m0 4v3"/></svg><span>路况</span></button>
+        <button class="map-tool" type="button" data-tool="天气"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.7-1.2A4.6 4.6 0 0 1 17 18Z"/><path d="m9 21 1-2m4 2 1-2"/></svg><span>天气</span></button>
+      </div>
+      <div class="map-arrival-chip">预计17:50到达</div>
+      <button class="map-recommend" type="button" id="mapRecommend">榕平推荐 <span>⌃</span></button>
+      <div class="map-distance-chip"><strong id="mapDistance">286公里</strong><span id="mapDuration">约3小时32分</span></div>
+      <div class="map-brand"><span class="brand-mark">◢</span><span>榕平地图</span></div>
+      <button class="map-recenter" id="refreshMap" type="button" aria-label="回到路线全览"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 1 4M20 4v7h-7"/></svg></button>
+    </main>
+
+    <section class="route-dock" aria-label="路线方案">
+      <div class="dock-handle"><span></span></div>
+      <div class="route-cards" id="routeCards" aria-label="可选路线">
+        <button class="route-card selected" type="button" data-route="recommended">
+          <span class="card-tag">推荐</span><strong>3小时32分</strong><span class="card-meta">286公里 <b>¥137</b></span><small>全程高速</small>
+        </button>
+        <button class="route-card" type="button" data-route="national">
+          <span class="card-tag muted">东侧快速路</span><strong>3小时47分</strong><span class="card-meta">301公里 <b>¥146</b></span><small>东侧快速连接线</small>
+        </button>
+        <button class="route-card" type="button" data-route="balanced">
+          <span class="card-tag muted">西侧环线</span><strong>4小时10分</strong><span class="card-meta">312公里 <b>¥122</b></span><small>西侧环线 · 经大桥</small>
+        </button>
+      </div>
+
+      <button class="route-brief" id="showRoute" type="button">
+        <span class="brief-label" id="briefLabel">路线一：</span><span id="briefText">3车道及以上95% · 限速电子眼23个 · 2公里缓行</span><svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></svg>
+      </button>
+      <div class="service-info"><span class="service-symbol">P.</span><div><strong>服务区</strong><span id="serviceInfo">沿途3个服务区，2个可加油</span></div><span class="service-arrow">›</span></div>
+      <div class="bottom-actions">
+        <button class="utility-action" id="etaButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M4 4 2 7m18-3 2 3"/></svg><span>未来用时</span></button>
+        <button class="utility-action" id="parkingButton" type="button"><svg viewBox="0 0 24 24"><path d="M6 21V3h7a5 5 0 0 1 0 10H6"/><path d="M6 13h7"/></svg><span>终点停车</span></button>
+        <button class="utility-action" id="moreButton" type="button"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>更多</span></button>
+        <button class="start-button" id="startNavigation" type="button">开始导航</button>
+      </div>
+      <p class="screenplay-note">影视模拟地图 · 非真实道路导航</p>
+    </section>
+    <div class="system-gesture" aria-hidden="true"><span></span></div>
+  </div>
+
+  <div class="modal-backdrop" id="searchModal" hidden>
+    <section class="modal-card search-modal" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+      <div class="modal-grabber"><span></span></div>
+      <div class="modal-title-row"><div><small>本地地点检索</small><h2 id="searchTitle">搜索地点或添加途经点</h2></div><button class="close-button" data-close="searchModal" type="button" aria-label="关闭">×</button></div>
+      <label class="modal-search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="placeSearch" type="search" autocomplete="off" placeholder="输入地点、道路名称" value="榕平县"></label>
+      <div class="suggestion-caption">附近及沿途地点</div><div class="suggestion-list" id="suggestionList"></div>
+      <p class="modal-footnote">地名、道路和路线数据均保存在应用本地，可修改源码后重新编译。</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="routeModal" hidden>
+    <section class="modal-card route-modal" role="dialog" aria-modal="true" aria-labelledby="routeTitle">
+      <div class="modal-grabber"><span></span></div>
+      <div class="modal-title-row"><div><small>驾车路线 · 离线模拟</small><h2 id="routeTitle">房车营地 → 榕平县</h2></div><button class="close-button" data-close="routeModal" type="button" aria-label="关闭">×</button></div>
+      <div class="detail-total"><div><strong id="detailDistance">286<span>公里</span></strong><small>路线全长</small></div><div><strong id="detailDuration">3小时32分</strong><small>预计用时</small></div><div><strong id="detailToll">¥137</strong><small>预计通行费</small></div></div>
+      <div class="route-detail-card"><div class="detail-endpoint"><span class="endpoint-dot start-dot"></span><div><small>出发地</small><strong id="detailOriginName">房车营地</strong></div><em>起点</em></div><div class="detail-steps" id="detailSteps"></div><div class="detail-endpoint"><span class="endpoint-dot end-dot"></span><div><small>目的地</small><strong id="routeDestination">榕平县</strong></div><em>终点</em></div></div>
+      <div class="offline-info"><span>✓</span><div><strong>离线剧情路线</strong><small>此路线为影视模拟数据，不用于真实驾驶。</small></div></div>
+      <button class="start-button modal-primary" id="startFromDetails" type="button">开始模拟导航 <span>→</span></button>
+    </section>
+  </div>
+
+  <section class="navigation-view" id="navigationView" hidden aria-label="模拟导航">
+    <header class="nav-header">
+      <button class="nav-back" id="exitNavigation" type="button" aria-label="返回路线规划">‹</button>
+      <div class="nav-guidance-main"><small id="navDistance">前方 14 公里</small><strong id="guidanceText">驶入 S28 榕临高速</strong><span id="guidanceSub">沿高速方向行驶，前方进入主线</span></div>
+      <div class="nav-compass"><span>N</span><svg viewBox="0 0 24 24"><path d="M12 2 17 14 12 11 7 14 12 2Z"/></svg></div>
+    </header>
+    <div class="nav-map-area">
+      <img src="./assets/rongping-map-ai.png" alt="榕平县周边离线地图底图">
+      <svg class="nav-route-overlay" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
+        
+        <path id="navRouteHalo" d="M420 1270 C442 1242 456 1210 458 1177 C460 1145 450 1115 455 1082 C460 1049 480 1018 480 984 C480 950 462 918 465 885 C468 852 490 822 505 790 C520 758 535 728 560 700 C590 680 635 678 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="navRouteMain" d="M420 1270 C442 1242 456 1210 458 1177 C460 1145 450 1115 455 1082 C460 1049 480 1018 480 984 C480 950 462 918 465 885 C468 852 490 822 505 790 C520 758 535 728 560 700 C590 680 635 678 690 678 C735 672 780 666 825 660 C855 656 878 653 895 650 C920 635 930 610 932 580 C934 550 938 520 944 490 C950 460 954 430 956 400 C958 370 958 340 954 310 C950 280 946 250 943 220 C940 195 940 175 940 160" fill="none" stroke="#00b86b" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="map-labels map-labels-priority">
+              <text x="112" y="300" class="city-label">临江市</text><text x="365" y="270" class="county-label">云岭县</text>
+              <text x="125" y="560" class="city-label">天河市</text><text x="355" y="590" class="county-label">清源县</text>
+              <text x="975" y="440" class="city-label">安和市</text><text x="920" y="770" class="county-label">中峰县</text>
+              <text x="110" y="870" class="county-label">石岭县</text><text x="245" y="960" class="county-label">新宁县</text>
+              <text x="910" y="1010" class="city-label">南川市</text><text x="650" y="1150" class="county-label">长乐县</text>
+              <text x="150" y="1080" class="city-label">江湾区</text><text x="950" y="860" class="suburb-label">东岸片区</text>
+              <text x="185" y="1320" class="suburb-label">西河新区</text><text x="800" y="805" class="river-label" transform="rotate(72 800 805)">榕江湾</text>
+            </g>
+        <g id="navDestinationMarker" transform="translate(940 160)"><path d="M0 -35C-20-35-33-22-33 0c0 25 33 56 33 56S33 25 33 0C33-22 20-35 0-35Z" fill="#ed4b4b" stroke="#fff" stroke-width="5"/><text x="0" y="8" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">终</text></g>
+      </svg>
+      <div class="nav-map-chip"><span></span>前往榕平县 · 模拟导航</div><div class="nav-map-remaining"><strong id="navRemaining">286</strong><small>公里剩余</small></div>
+    </div>
+    <div class="guidance-card">
+      <div class="guidance-row"><div class="turn-symbol" id="turnSymbol">↗</div><div class="guidance-copy"><small>下一路段</small><strong id="guidanceTextBottom">驶入 S28 榕临高速</strong><span id="guidanceSubBottom">沿高速方向行驶，前方进入主线</span></div></div>
+      <div class="guidance-divider"></div><div class="guidance-meta"><div><small>目的地</small><strong id="guidanceDestination">榕平县</strong></div><div><small>全程</small><strong id="navFullRoute">286 公里 · 3小时32分</strong></div><span id="stepCounter">1 / 4</span></div>
+      <div class="nav-actions"><button class="nav-end-button" id="endNavigation" type="button">退出导航</button><button class="nav-next-button" id="nextStep" type="button">下一步提示 <span>→</span></button></div>
+      <p class="nav-disclaimer">模拟导航提示，不读取 GPS，不提供真实路况。</p>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
